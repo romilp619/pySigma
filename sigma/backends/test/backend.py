@@ -221,7 +221,7 @@ class TextQueryTestBackend(TextQueryBackend):
         processing_pipeline: ProcessingPipeline | None = None,
         collect_errors: bool = False,
         testparam: str | None = None,
-        **kwargs: dict[str, Any],
+        **kwargs: Any,
     ):
         super().__init__(processing_pipeline, collect_errors, **kwargs)
         self.testparam = testparam

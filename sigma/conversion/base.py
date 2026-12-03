@@ -167,12 +167,14 @@ class Backend(ABC):
         self,
         processing_pipeline: ProcessingPipeline | None = None,
         collect_errors: bool = False,
-        **backend_options: dict[str, Any],
+        **backend_options: Any,
     ):
         self.processing_pipeline: ProcessingPipeline | None = processing_pipeline
         self.errors = []
         self.collect_errors: bool = collect_errors
-        self.backend_options: dict[str, dict[str, Any]] = backend_options
+        # Each keyword argument is one option value. Annotating ``**backend_options`` as
+        # ``dict[str, Any]`` would type every option as a dict (PEP 484).
+        self.backend_options: dict[str, Any] = backend_options
 
     def init_processing_pipeline(self, output_format: str | None = None) -> None:
         """
@@ -1466,7 +1468,7 @@ class TextQueryBackend(Backend):
         SigmaCorrelationConditionOperator.NEQ: "!=",
     }
 
-    def __new__(cls: type[Self], *args: Any, **kwargs: dict[str, Any]) -> Self:
+    def __new__(cls: type[Self], *args: Any, **kwargs: Any) -> Self:
         c = super().__new__(cls)
         cls.explicit_not_exists_expression = cls.field_not_exists_expression is not None
         return c
@@ -2498,7 +2500,7 @@ class TextQueryBackend(Backend):
     def convert_correlation_search(
         self,
         rule: SigmaCorrelationRule,
-        **kwargs: dict[str, Any],
+        **kwargs: Any,
     ) -> str:
         if (  # if the correlation rule refers only a single rule and this rule results only in a single query
             len(rule.referenced_rules) == 1
