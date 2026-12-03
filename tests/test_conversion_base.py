@@ -1,7 +1,9 @@
 import re
+from typing import Any, get_type_hints
+
 from sigma.backends.test import TextQueryTestBackend
 from sigma.collection import SigmaCollection
-from sigma.conversion.base import TextQueryBackend
+from sigma.conversion.base import Backend, TextQueryBackend
 from sigma.conversion.state import ConversionState
 from sigma.processing.conditions import IncludeFieldCondition
 from sigma.processing.finalization import ConcatenateQueriesFinalizer
@@ -110,6 +112,28 @@ def test_backend_options_passing_to_pipeline():
     assert vars["output_format"] == "default"
     assert vars["backend_test"] == "testvalue"
     assert result == ["query='field=\"value\"', state=testvalue"]
+
+
+def test_backend_constructor_kwargs_are_not_typed_as_dicts():
+    """Keyword-argument annotations must describe each value, not the whole mapping.
+
+    ``**kwargs: dict[str, Any]`` tells type checkers that every keyword argument is a
+    dict, so pyright rejects ordinary backend construction. See
+    https://github.com/SigmaHQ/pySigma/issues/655.
+    """
+    assert get_type_hints(TextQueryBackend.__new__)["kwargs"] is Any
+    assert get_type_hints(Backend.__init__)["backend_options"] is Any
+    assert get_type_hints(TextQueryBackend.convert_correlation_search)["kwargs"] is Any
+    assert get_type_hints(TextQueryTestBackend.__init__)["kwargs"] is Any
+
+    backend = TextQueryTestBackend(
+        processing_pipeline=ProcessingPipeline(),
+        collect_errors=True,
+        query_prefix="index=main ",
+    )
+    assert isinstance(backend.processing_pipeline, ProcessingPipeline)
+    assert backend.collect_errors is True
+    assert backend.backend_options == {"query_prefix": "index=main "}
 
 
 def test_backend_and_custom_pipeline(test_backend):
